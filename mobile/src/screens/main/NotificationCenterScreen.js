@@ -16,7 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getMyNotifications, markAsRead } from '../../api/notificationService';
 
 /**
- * شاشة صندوق الإشعارات (NotificationCenterScreen)
+ * شاشة  الإشعارات (NotificationCenterScreen)
  * تعرض قائمة بكافة الإشعارات الواردة للمستخدم الحالي (فني أو عميل)
  * تتيح تمييز الإشعار كـ "مقروء" والتوجيه الذكي عند الضغط عليه.
  */
@@ -51,8 +51,8 @@ export default function NotificationCenterScreen() {
   const formatTime = (dateString) => {
     try {
       const date = new Date(dateString);
-      return date.toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit' }) + ' - ' + 
-             date.toLocaleDateString('ar-LY', { month: 'short', day: 'numeric' });
+      return date.toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit' }) + ' - ' +
+        date.toLocaleDateString('ar-LY', { month: 'short', day: 'numeric' });
     } catch (e) {
       return dateString;
     }
@@ -63,7 +63,7 @@ export default function NotificationCenterScreen() {
     // 1. إذا كان الإشعار غير مقروء، نقوم بتمييزه كمقروء في السيرفر وتحديث الواجهة محلياً
     if (!item.isRead) {
       // تحديث الحالة محلياً فوراً لتحسين سرعة استجابة الـ UI (Optimistic Update)
-      setNotifications(prev => 
+      setNotifications(prev =>
         prev.map(notif => notif._id === item._id ? { ...notif, isRead: true } : notif)
       );
       // إرسال طلب التحديث للسيرفر في الخلفية
@@ -72,7 +72,7 @@ export default function NotificationCenterScreen() {
 
     // 2. نظام التوجيه الذكي (Routing Switch) بناءً على نوع الإشعار والـ payload
     const hasRelatedId = item.relatedId;
-    
+
     if (hasRelatedId && (item.type === 'order' || item.type === 'expired_request')) {
       if (user?.role === 'technician') {
         // توجيه الفني لشاشة تفاصيل المهمة
@@ -106,7 +106,7 @@ export default function NotificationCenterScreen() {
         <Text style={[styles.titleText, !item.isRead && styles.unreadTitleText]}>
           {item.title}
         </Text>
-        
+
         <Text style={styles.messageText}>
           {item.message}
         </Text>
@@ -117,16 +117,16 @@ export default function NotificationCenterScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
-      
+
       {/* رأس الصفحة */}
       <View style={styles.header}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.goBack()}
         >
           <ChevronRight size={24} color="#1E293B" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>صندوق الإشعارات</Text>
+        <Text style={styles.headerTitle}> الإشعارات</Text>
         <View style={styles.headerIcon}>
           <Bell size={20} color="#4F46E5" />
         </View>
@@ -152,7 +152,7 @@ export default function NotificationCenterScreen() {
               <View style={styles.emptyIconBox}>
                 <Inbox size={48} color="#CBD5E1" />
               </View>
-              <Text style={styles.emptyTitle}>صندوق الإشعارات فارغ</Text>
+              <Text style={styles.emptyTitle}> الإشعارات فارغ</Text>
               <Text style={styles.emptySub}>ستظهر هنا جميع التنبيهات وإشعارات الطلبات فور وصولها.</Text>
             </View>
           }
@@ -164,32 +164,32 @@ export default function NotificationCenterScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FAFBFD' },
-  header: { 
-    flexDirection: 'row-reverse', 
-    justifyContent: 'space-between', 
-    alignItems: 'center', 
-    paddingHorizontal: 20, 
+  header: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
     paddingVertical: 15,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9'
   },
-  backBtn: { 
-    width: 44, 
-    height: 44, 
-    borderRadius: 12, 
-    backgroundColor: '#F8FAFC', 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   headerTitle: { fontSize: 18, fontWeight: '900', color: '#1E293B' },
-  headerIcon: { 
-    width: 44, 
-    height: 44, 
-    borderRadius: 12, 
-    backgroundColor: '#EEF2FF', 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  headerIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#EEF2FF',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { marginTop: 15, fontSize: 13, fontWeight: '700', color: '#94A3B8' },
@@ -251,26 +251,26 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     lineHeight: 20
   },
-  emptyState: { 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginTop: 100, 
-    paddingHorizontal: 20 
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 100,
+    paddingHorizontal: 20
   },
-  emptyIconBox: { 
-    width: 90, 
-    height: 90, 
-    borderRadius: 30, 
-    backgroundColor: '#F1F5F9', 
-    justifyContent: 'center', 
+  emptyIconBox: {
+    width: 90,
+    height: 90,
+    borderRadius: 30,
+    backgroundColor: '#F1F5F9',
+    justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 25
   },
   emptyTitle: { fontSize: 18, fontWeight: '900', color: '#1E293B', marginBottom: 10 },
-  emptySub: { 
-    fontSize: 13, 
-    color: '#94A3B8', 
-    textAlign: 'center', 
-    lineHeight: 20 
+  emptySub: {
+    fontSize: 13,
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 20
   }
 });

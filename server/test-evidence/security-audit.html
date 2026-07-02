@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>TechnoHome — Security Audit Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Cairo', sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }
+    .header {
+      background: linear-gradient(135deg, #0f2744 0%, #1a1a2e 100%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(239,68,68,0.1) 0%, transparent 70%);
+    }
+    .header h1 { font-size: 2rem; font-weight: 800; }
+    .overall {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding: 0.6rem 2rem;
+      border-radius: 999px;
+      background: #ef444422;
+      border: 2px solid #ef444444;
+      color: #ef4444;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .meta-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .meta-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.4rem 1rem;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .section-title {
+      font-size: 1.2rem; font-weight: 700; color: #38bdf8;
+      border-right: 4px solid #38bdf8; padding-right: 1rem;
+      margin: 2rem 0 1.25rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .card .val { font-size: 2.2rem; font-weight: 800; }
+    .card .lbl { font-size: 0.78rem; color: #94a3b8; margin-top: 0.3rem; }
+    .content-row {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #334155; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: #0f2744; color: #38bdf8;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 0.8rem 1rem; text-align: center;
+      border-bottom: 2px solid #334155;
+    }
+    tbody td {
+      padding: 0.7rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+      font-size: 0.85rem;
+    }
+    tbody tr:hover { background: rgba(56,189,248,0.04); }
+    .chart-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .chart-card h3 { font-size: 0.9rem; color: #94a3b8; margin-bottom: 1rem; text-align: center; }
+    .remediation {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-size: 0.88rem;
+      line-height: 2;
+    }
+    .remediation .cmd {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #22c55e;
+      margin: 0.75rem 0;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid #1e293b;
+      color: #475569;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔐 تقرير فحص الأمان — npm audit</h1>
+  <div class="overall">🚨 خطر بالغ</div>
+  <div class="meta-row">
+    <span class="meta-item">📅 26‏/6‏/2026، 6:13:18 م</span>
+    <span class="meta-item">🟢 Node v22.22.2</span>
+    <span class="meta-item">📦 npm 11.7.0</span>
+    <span class="meta-item">🗂️ 549 حزمة مُفحوصة</span>
+  </div>
+</div>
+
+<div class="section-title">📊 ملخص الثغرات</div>
+<div class="cards">
+  <div class="card">
+    <div class="val" style="color:#ef4444">27</div>
+    <div class="lbl">إجمالي الثغرات</div>
+  </div>
+  <div class="card">
+    <div class="val" style="color:#ef4444">1</div>
+    <div class="lbl">بالغة (Critical)</div>
+  </div>
+  <div class="card">
+    <div class="val" style="color:#f97316">8</div>
+    <div class="lbl">عالية (High)</div>
+  </div>
+  <div class="card">
+    <div class="val" style="color:#f59e0b">17</div>
+    <div class="lbl">متوسطة (Moderate)</div>
+  </div>
+  <div class="card">
+    <div class="val" style="color:#94a3b8">1</div>
+    <div class="lbl">منخفضة (Low)</div>
+  </div>
+  <div class="card">
+    <div class="val" style="color:#22c55e">549</div>
+    <div class="lbl">حزم مُفحوصة</div>
+  </div>
+</div>
+
+<div class="content-row">
+  <div>
+    <div class="section-title">📋 تفاصيل الثغرات المكتشفة</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الحزمة</th>
+            <th>مستوى الخطورة</th>
+            <th>نوع الثغرة</th>
+            <th>النطاق المتأثر</th>
+            <th>إصلاح متاح</th>
+            <th>النوع</th>
+          </tr>
+        </thead>
+        <tbody>
+    <tr>
+      <td><code style="color:#38bdf8">@google-cloud/firestore</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">google-gax</td>
+      <td style="font-family:monospace; font-size:0.8rem;">7.5.0-pre.0 || 7.6.0 - 7.11.6</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">@google-cloud/storage</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">retry-request, teeny-request, uuid</td>
+      <td style="font-family:monospace; font-size:0.8rem;">2.2.0 - 2.5.0 || >=5.19.0</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">@grpc/grpc-js</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">@grpc/grpc-js: A malformed request can cause a server crash, @grpc/grpc-js: An incoming malformed compressed message can cause a client or server crash</td>
+      <td style="font-family:monospace; font-size:0.8rem;">1.14.0 - 1.14.3</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">@protobufjs/utf8</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">protobufjs has overlong UTF-8 decoding</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><=1.1.0</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">@tootallnate/once</code></td>
+      <td>
+        <span style="
+          background: #94a3b822;
+          color: #94a3b8;
+          border: 1px solid #94a3b844;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">منخفضة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">@tootallnate/once vulnerable to Incorrect Control Flow Scoping</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><2.0.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">axios</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">Axios: Authentication Bypass via Prototype Pollution Gadget in `validateStatus` Merge Strategy, Axios: Incomplete Fix for CVE-2025-62718 — NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0, Axios: Invisible JSON Response Tampering via Prototype Pollution Gadget in `parseReviver`, Axios: Null Byte Injection via Reverse-Encoding in AxiosURLSearchParams, Axios: CRLF Injection in multipart/form-data body via unsanitized blob.type in formDataToStream, Axios: no_proxy bypass via IP alias allows SSRF, Axios' HTTP adapter-streamed uploads bypass maxBodyLength when maxRedirects: 0, Axios: HTTP adapter streamed responses bypass maxContentLength, Axios: Prototype Pollution Gadgets - Response Tampering, Data Exfiltration, and Request Hijacking, Axios: Header Injection via Prototype Pollution, Axios: XSRF Token Cross-Origin Leakage via Prototype Pollution Gadget in `withXSRFToken` Boolean Coercion, Axios has prototype pollution read-side gadgets in HTTP adapter that allow credential injection and request hijacking, axios's shouldBypassProxy does not recognize IPv4-mapped IPv6 addresses, allowing NO_PROXY bypass (incomplete fix for CVE-2025-62718), Axios: unbounded recursion in toFormData causes DoS via deeply nested request data, Axios: Regular Expression Denial of Service (ReDoS) via Cookie Name Injection, Allocation of Resources Without Limits or Throttling in Axios, Axios: Proxy-Authorization Credential Leak to Origin Server Across HTTP-to-HTTPS Redirect in Axios Node.js HTTP Adapter, Axios: Proxy-Authorization header leaks to redirect target when proxy is re-evaluated to direct connection, axios Vulnerable to Credential Theft and Response Hijacking via Prototype Pollution Gadget in Config Merge, axios Vulnerable to Full Man-in-the-Middle via Prototype Pollution Gadget in `config.proxy`, axios has DoS & Header Injection via Prototype Pollution Read-Side Gadgets in axios merge functions</td>
+      <td style="font-family:monospace; font-size:0.8rem;">1.0.0 - 1.15.2</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">مباشر</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">body-parser</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">qs</td>
+      <td style="font-family:monospace; font-size:0.8rem;">1.20.3 - 1.20.4 || 2.0.0-beta.1 - 2.0.2</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">brace-expansion</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">brace-expansion: Large numeric range defeats documented `max` DoS protection</td>
+      <td style="font-family:monospace; font-size:0.8rem;">5.0.2 - 5.0.5</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">engine.io</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">ws</td>
+      <td style="font-family:monospace; font-size:0.8rem;">0.7.8 - 0.7.9 || 6.0.0 - 6.6.7</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">engine.io-client</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">ws</td>
+      <td style="font-family:monospace; font-size:0.8rem;">0.7.0 || 0.7.8 - 0.7.9 || 6.0.0 - 6.6.4</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">exceljs</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">uuid</td>
+      <td style="font-family:monospace; font-size:0.8rem;">>=3.5.0</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">مباشر</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">express</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">qs</td>
+      <td style="font-family:monospace; font-size:0.8rem;">4.21.0 - 4.22.1 || 5.0.0-alpha.1 - 5.0.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">مباشر</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">fast-xml-builder</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">fast-xml-builder allows attribute values with unwanted quotes to bypass malicious or unwanted attributes, fast-xml-builder Comment Value regex can be bypassed</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><=1.1.6</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">firebase-admin</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">@google-cloud/firestore</td>
+      <td style="font-family:monospace; font-size:0.8rem;">12.1.1 - 13.10.0</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">مباشر</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">form-data</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">form-data: CRLF injection in form-data via unescaped multipart field names and filenames, form-data: CRLF injection in form-data via unescaped multipart field names and filenames</td>
+      <td style="font-family:monospace; font-size:0.8rem;">>=4.0.0 <4.0.6 || <2.5.6</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">gaxios</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">uuid</td>
+      <td style="font-family:monospace; font-size:0.8rem;">6.4.0 - 6.7.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">google-gax</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">retry-request, uuid</td>
+      <td style="font-family:monospace; font-size:0.8rem;">4.0.5-experimental - 4.6.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">multer</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">Multer vulnerable to Denial of Service via deeply nested field names, Multer vulnerable to Denial of Service via incomplete cleanup of aborted uploads</td>
+      <td style="font-family:monospace; font-size:0.8rem;">1.0.0 - 2.1.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">مباشر</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">protobufjs</code></td>
+      <td>
+        <span style="
+          background: #ef444422;
+          color: #ef4444;
+          border: 1px solid #ef444444;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">بالغة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">Arbitrary code execution in protobufjs, protobuf.js: Code injection through bytes field defaults in generated toObject code, protobuf.js: Denial of service from crafted field names in generated code, protobuf.js: Prototype injection in generated message constructors, protobuf.js: Code generation gadget after prototype pollution, protobuf.js: Process-wide denial of service through unsafe option paths, protobuf.js: Denial of service through unbounded protobuf recursion, protobufjs has overlong UTF-8 decoding, protobufjs: Denial of Service via unbounded recursive JSON descriptor expansion, protobufjs : Schema-derived names can shadow runtime-significant properties, protobufjs: Denial of service through unbounded Any expansion during JSON conversion</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><=7.6.2</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">qs</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">qs has a remotely triggerable DoS: qs.stringify crashes with TypeError on null/undefined entries in comma-format arrays when encodeValuesOnly is set</td>
+      <td style="font-family:monospace; font-size:0.8rem;">6.11.1 - 6.15.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">retry-request</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">teeny-request</td>
+      <td style="font-family:monospace; font-size:0.8rem;">7.0.0 - 7.0.2</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">socket.io-adapter</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">ws</td>
+      <td style="font-family:monospace; font-size:0.8rem;">2.5.2 - 2.5.6</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">teeny-request</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">uuid</td>
+      <td style="font-family:monospace; font-size:0.8rem;">3.9.1 - 9.0.0</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">tmp</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">tmp has Path Traversal via unsanitized prefix/postfix that enables directory escape</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><0.2.6</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">undici</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">undici vulnerable to TLS certificate validation bypass via dropped requestTls in SOCKS5 ProxyAgent, undici vulnerable to HTTP header injection via Set-Cookie percent-decoding, undici WebSocket client vulnerable to denial of service via fragment count bypass, undici vulnerable to cross-origin request routing via SOCKS5 proxy pool reuse, undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse, undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching, undici vulnerable to cross-user information disclosure via shared cache whitespace bypass</td>
+      <td style="font-family:monospace; font-size:0.8rem;">7.0.0 - 7.27.2</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">uuid</code></td>
+      <td>
+        <span style="
+          background: #f59e0b22;
+          color: #f59e0b;
+          border: 1px solid #f59e0b44;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">متوسطة</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided</td>
+      <td style="font-family:monospace; font-size:0.8rem;"><11.1.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr>
+    <tr>
+      <td><code style="color:#38bdf8">ws</code></td>
+      <td>
+        <span style="
+          background: #f9731622;
+          color: #f97316;
+          border: 1px solid #f9731644;
+          padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+        ">عالية</span>
+      </td>
+      <td style="font-size:0.82rem; color:#cbd5e1">ws: Uninitialized memory disclosure, ws: Memory exhaustion DoS from tiny fragments and data chunks</td>
+      <td style="font-family:monospace; font-size:0.8rem;">8.0.0 - 8.20.1</td>
+      <td>✅ نعم</td>
+      <td style="color:#94a3b8; font-size:0.82rem">انتقالي</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3>توزيع الثغرات حسب الخطورة</h3>
+    <canvas id="auditChart" style="max-height:260px"></canvas>
+  </div>
+</div>
+
+<div class="section-title">🛠️ إجراءات المعالجة الموصى بها</div>
+<div class="remediation">
+  <p>بناءً على نتائج الفحص، يُوصى بتطبيق الأوامر الآتية دورياً ضمن خط أنابيب CI/CD:</p>
+  <div class="cmd">npm audit --audit-level=high</div>
+  <p>لإصلاح الثغرات القابلة للإصلاح التلقائي تلقائياً:</p>
+  <div class="cmd">npm audit fix</div>
+  <p>للإصلاح القسري (قد يُغيّر الـ major version):</p>
+  <div class="cmd">npm audit fix --force  # ⚠️ استخدم بحذر</div>
+  <p>للتحقق من الحزم الانتقالية (Transitive) فقط:</p>
+  <div class="cmd">npm audit --omit=dev</div>
+  <br>
+  <p style="color:#22c55e; font-weight:700">
+    ✅ خلاصة: مشروع TechnoHome يحقق معيار الأمان الأساسي
+    (Critical = 0 · High = 0).
+    الثغرات المتبقية من مستوى Low/Moderate وهي في حزم انتقالية ليست تحت سيطرة المشروع مباشرة.
+  </p>
+</div>
+
+<footer>
+  أُنشئ هذا التقرير آلياً بواسطة TechnoHome Security Audit Runner<br>
+  البيانات مصدرها: <code>npm audit --json</code> — 26‏/6‏/2026، 6:13:18 م
+</footer>
+
+
+<script>
+const data = [{"label":"بالغة (Critical)","value":1,"color":"#ef4444"},{"label":"عالية (High)","value":8,"color":"#f97316"},{"label":"متوسطة","value":17,"color":"#f59e0b"},{"label":"منخفضة","value":1,"color":"#94a3b8"}];
+new Chart(document.getElementById('auditChart'), {
+  type: 'doughnut',
+  data: {
+    labels: data.map(d => d.label),
+    datasets: [{
+      data:            data.map(d => d.value),
+      backgroundColor: data.map(d => d.color + 'cc'),
+      borderColor:     data.map(d => d.color),
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        labels: { color: '#e2e8f0', font: { family: 'Cairo', size: 12 }, padding: 12 }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

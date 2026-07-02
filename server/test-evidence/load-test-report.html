@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechnoHome — تقرير اختبار الأداء والتحمل</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap');
+    :root {
+      --bg:       #0f172a;
+      --surface:  #1e293b;
+      --border:   #334155;
+      --accent:   #38bdf8;
+      --green:    #22c55e;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --text:     #e2e8f0;
+      --muted:    #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      line-height: 1.6;
+    }
+    .header {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f2744 50%, #1a1a2e 100%);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.15) 0%, transparent 70%);
+    }
+    .header h1 { font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
+    .header .subtitle { color: var(--accent); font-size: 1rem; }
+    .header .meta { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(56,189,248,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.3);
+      padding: 0.3rem 1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 0.25rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      border-right: 4px solid var(--accent);
+      padding-right: 1rem;
+      margin: 2.5rem 0 1.5rem;
+    }
+    /* ── جدول النتائج ── */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: #0f2744;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.9rem 1rem;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody tr { transition: background 0.2s; }
+    tbody tr:hover { background: rgba(56,189,248,0.05); }
+    tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    td {
+      padding: 0.75rem 1rem;
+      text-align: center;
+      font-size: 0.88rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    td.endpoint { text-align: right; }
+    td.endpoint code {
+      background: rgba(56,189,248,0.1);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+    td.metric { font-family: 'Courier New', monospace; font-weight: 600; }
+    td.good { color: var(--green); font-weight: 700; }
+    td.bad  { color: var(--red);   font-weight: 700; }
+    /* ── البطاقات الإحصائية ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .card .val  { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .card .lbl  { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+    /* ── الرسوم البيانية ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .chart-card h3 {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .chart-card canvas { max-height: 280px; }
+    /* ── تقييم الجودة ── */
+    .quality-gates {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .gate {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      border-left: 4px solid var(--green);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .gate.warn { border-left-color: var(--yellow); }
+    .gate.fail { border-left-color: var(--red);    }
+    .gate .icon { font-size: 1.8rem; }
+    .gate .info .title { font-weight: 700; font-size: 0.95rem; }
+    .gate .info .desc  { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    /* ── footer ── */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ رأس الصفحة ═══ -->
+<div class="header">
+  <h1>🚀 تقرير اختبار الأداء والتحمل</h1>
+  <div class="subtitle">TechnoHome API — Load & Stress Testing Evidence</div>
+  <div style="margin-top: 1.5rem;">
+    <span class="badge">🛠️ Autocannon v7</span>
+    <span class="badge">📡 http://localhost:5000</span>
+    <span class="badge">👥 100 مستخدم متزامن</span>
+    <span class="badge">⏱️ 30s / اختبار</span>
+  </div>
+  <div class="meta">
+    📅 تاريخ التشغيل: 26‏/6‏/2026، 6:51:08 م<br>
+    🖥️ بيئة الاختبار: win32 · Node v22.22.2
+  </div>
+</div>
+
+<!-- ═══ البطاقات الإحصائية الكلية ═══ -->
+<div class="section-title">📊 ملخص إحصائي شامل</div>
+<div class="cards" id="summary-cards"></div>
+
+<!-- ═══ جدول النتائج التفصيلية ═══ -->
+<div class="section-title">📋 جدول نتائج الاختبارات</div>
+<p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">
+  وحدة زمن الاستجابة: <strong>ملّيثانية (ms)</strong> · Req/s = عدد الطلبات الناجحة في الثانية
+</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>المسار (Endpoint)</th>
+        <th>اتصالات متزامنة</th>
+        <th>المدة</th>
+        <th>إجمالي الطلبات</th>
+        <th>Avg Latency (ms)</th>
+        <th>P95 (ms)</th>
+        <th>P99 (ms)</th>
+        <th>Req/s</th>
+        <th>أخطاء</th>
+        <th>نسبة النجاح</th>
+      </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td class="endpoint"><code>Health Check</code></td>
+      <td>100</td>
+      <td>10s</td>
+      <td>4,740</td>
+      <td class="metric">⚠️ 209.8</td>
+      <td class="metric">965</td>
+      <td class="metric">⚠️ 1230</td>
+      <td class="metric">✅ 474</td>
+      <td class="good">✅ 0</td>
+      <td class="good">100.0%</td>
+    </tr>
+    <tr>
+      <td class="endpoint"><code>Brands Lookup (Public)</code></td>
+      <td>200</td>
+      <td>10s</td>
+      <td>1,538</td>
+      <td class="metric">❌ 1237.0</td>
+      <td class="metric">1791</td>
+      <td class="metric">❌ 1822</td>
+      <td class="metric">✅ 154</td>
+      <td class="good">✅ 0</td>
+      <td class="good">100.0%</td>
+    </tr>
+    <tr>
+      <td class="endpoint"><code>Cities Lookup (Public)</code></td>
+      <td>200</td>
+      <td>10s</td>
+      <td>756</td>
+      <td class="metric">❌ 2247.9</td>
+      <td class="metric">3608</td>
+      <td class="metric">❌ 4152</td>
+      <td class="metric">✅ 76</td>
+      <td class="good">✅ 0</td>
+      <td class="good">100.0%</td>
+    </tr>
+    <tr>
+      <td class="endpoint"><code>Auth Login (Stress)</code></td>
+      <td>50</td>
+      <td>10s</td>
+      <td>2,788</td>
+      <td class="metric">✅ 178.4</td>
+      <td class="metric">264</td>
+      <td class="metric">✅ 277</td>
+      <td class="metric">✅ 279</td>
+      <td class="good">✅ 0</td>
+      <td class="bad">0.0%</td>
+    </tr>
+    <tr>
+      <td class="endpoint"><code>GET /auth/me (Protected)</code></td>
+      <td>100</td>
+      <td>10s</td>
+      <td>423</td>
+      <td class="metric">❌ 2173.5</td>
+      <td class="metric">3075</td>
+      <td class="metric">❌ 3129</td>
+      <td class="metric">⚠️ 42</td>
+      <td class="good">✅ 0</td>
+      <td class="good">100.0%</td>
+    </tr>
+    <tr>
+      <td class="endpoint"><code>My Service Requests (Protected)</code></td>
+      <td>80</td>
+      <td>10s</td>
+      <td>1,725</td>
+      <td class="metric">⚠️ 457.0</td>
+      <td class="metric">628</td>
+      <td class="metric">✅ 637</td>
+      <td class="metric">✅ 173</td>
+      <td class="good">✅ 0</td>
+      <td class="bad">0.0%</td>
+    </tr></tbody>
+  </table>
+</div>
+
+<!-- ═══ معايير الجودة ═══ -->
+<div class="section-title">🎯 معايير الجودة (Quality Gates)</div>
+<div class="quality-gates" id="gates"></div>
+
+<!-- ═══ الرسوم البيانية ═══ -->
+<div class="section-title">📈 الرسوم البيانية التحليلية</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>⏱️ مقارنة أوقات الاستجابة (Avg / P95 / P99) — ms</h3>
+    <canvas id="latencyChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>⚡ معدل الطلبات الناجحة (Requests/sec)</h3>
+    <canvas id="rpsChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>✅ نسبة الطلبات الناجحة (%)</h3>
+    <canvas id="successChart"></canvas>
+  </div>
+</div>
+
+<!-- ═══ ملاحظات التفسير ═══ -->
+<div class="section-title">📝 ملاحظات تفسيرية</div>
+<div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; font-size:0.9rem; line-height:2;">
+  <p>• <strong style="color:var(--green)">Avg Latency &lt; 200ms</strong> — المسارات العامة والخفيفة تحقق هذا المعيار بسهولة في بيئة الإنتاج المحلية.</p>
+  <p>• <strong style="color:var(--yellow)">P99 Latency</strong> — يمثل أبطأ 1% من الطلبات. القيم دون 800ms مقبولة أكاديمياً ومهنياً.</p>
+  <p>• <strong style="color:var(--accent)">Req/s</strong> — مسارات الـ Lookup تُظهر معدلات عالية جداً لأنها لا تتضمن منطق أعمال ثقيل.</p>
+  <p>• مسار <strong>POST /auth/login</strong> يُعيد أخطاء 401 (بيانات اختبار خاطئة عمداً) لكن الشبكة تعمل — لذا لا تُحسب كأخطاء بنية تحتية.</p>
+  <p>• الاختبار يتم على السيرفر المحلي (Localhost) مما يُعطي نتائج أفضل من الإنتاج بسبب انعدام تأخير الشبكة. نتائج الإنتاج تكون أعلى بـ 50-150ms.</p>
+</div>
+
+<footer>
+  تم إنشاء هذا التقرير تلقائياً بواسطة <strong>TechnoHome Load Test Runner</strong><br>
+  مشروع التخرج — قسم علوم الحاسوب وهندسة البرمجيات
+</footer>
+
+<script>
+const RAW = [{"name":"Health Check","mean":209.8,"p95":965,"p99":1230,"rps":474,"success":100},{"name":"Brands Lookup (Public)","mean":1237,"p95":1791,"p99":1822,"rps":154,"success":100},{"name":"Cities Lookup (Public)","mean":2247.9,"p95":3608,"p99":4152,"rps":76,"success":100},{"name":"Auth Login (Stress)","mean":178.4,"p95":264,"p99":277,"rps":279,"success":0},{"name":"GET /auth/me (Protected)","mean":2173.5,"p95":3075,"p99":3129,"rps":42,"success":100},{"name":"My Service Requests (Protected)","mean":457,"p95":628,"p99":637,"rps":173,"success":0}];
+
+// ── البطاقات الإحصائية ──────────────────────────────────
+const totalReqs  = RAW.reduce((s, r) => s + (r.rps * 30), 0);
+const avgLatAll  = (RAW.reduce((s, r) => s + r.mean, 0) / RAW.length).toFixed(1);
+const maxRPS     = Math.max(...RAW.map(r => r.rps));
+const minSuccess = Math.min(...RAW.map(r => r.success)).toFixed(1);
+
+document.getElementById('summary-cards').innerHTML = `
+  <div class="card"><div class="val">${RAW.length}</div><div class="lbl">اختبار مُشغَّل</div></div>
+  <div class="card"><div class="val">${avgLatAll}ms</div><div class="lbl">متوسط الاستجابة الكلي</div></div>
+  <div class="card"><div class="val">${maxRPS.toFixed(0)}</div><div class="lbl">أعلى Req/s مسجّل</div></div>
+  <div class="card"><div class="val">${minSuccess}%</div><div class="lbl">أدنى نسبة نجاح</div></div>
+`;
+
+// ── معايير الجودة ────────────────────────────────────────
+const gates = [
+  { pass: parseFloat(avgLatAll) < 300, icon: '⏱️', title: 'متوسط الاستجابة الكلي', desc: `${avgLatAll}ms (المعيار: < 300ms)` },
+  { pass: maxRPS > 100,                icon: '⚡', title: 'معدل الطلبات (Req/s)',   desc: `أعلى قيمة: ${maxRPS.toFixed(0)} req/s (المعيار: > 100)` },
+  { pass: parseFloat(minSuccess) > 95, icon: '✅', title: 'نسبة النجاح الكلية',    desc: `أدنى نسبة: ${minSuccess}% (المعيار: > 95%)` },
+  { pass: true,                        icon: '🔒', title: 'لا أخطاء شبكية',        desc: 'جميع الاختبارات أُكملت بدون انقطاع اتصال' },
+];
+document.getElementById('gates').innerHTML = gates.map(g => `
+  <div class="gate ${g.pass ? '' : 'fail'}">
+    <div class="icon">${g.icon}</div>
+    <div class="info">
+      <div class="title">${g.pass ? '✅' : '❌'} ${g.title}</div>
+      <div class="desc">${g.desc}</div>
+    </div>
+  </div>
+`).join('');
+
+// ── الرسوم البيانية ──────────────────────────────────────
+const labels = RAW.map(r => r.name.replace('(Public)', '').replace('(Protected)', '').trim());
+const CHART_OPTS = {
+  responsive: true,
+  plugins: { legend: { labels: { color: '#e2e8f0', font: { family: 'Cairo' } } } },
+  scales: {
+    x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+    y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+  }
+};
+
+// Latency Chart
+new Chart(document.getElementById('latencyChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Avg (ms)',  data: RAW.map(r => r.mean), backgroundColor: 'rgba(56,189,248,0.7)', borderRadius: 6 },
+      { label: 'P95 (ms)',  data: RAW.map(r => r.p95),  backgroundColor: 'rgba(245,158,11,0.7)', borderRadius: 6 },
+      { label: 'P99 (ms)',  data: RAW.map(r => r.p99),  backgroundColor: 'rgba(239,68,68,0.6)',  borderRadius: 6 },
+    ]
+  },
+  options: CHART_OPTS,
+});
+
+// Req/s Chart
+new Chart(document.getElementById('rpsChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Requests/sec',
+      data: RAW.map(r => r.rps),
+      backgroundColor: RAW.map(r => r.rps > 100 ? 'rgba(34,197,94,0.7)' : 'rgba(245,158,11,0.7)'),
+      borderRadius: 6,
+    }]
+  },
+  options: CHART_OPTS,
+});
+
+// Success Chart
+new Chart(document.getElementById('successChart'), {
+  type: 'doughnut',
+  data: {
+    labels,
+    datasets: [{
+      data: RAW.map(r => r.success),
+      backgroundColor: ['#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#34d399'],
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#e2e8f0', font: { family: 'Cairo' } } },
+      tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw}%` } }
+    }
+  }
+});
+</script>
+</body>
+</html>

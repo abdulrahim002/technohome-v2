@@ -6,7 +6,11 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "evidence:load": "node scripts/run-load-test.js",
+    "evidence:api": "node scripts/capture-api-evidence.js",
+    "evidence:security": "node scripts/run-security-audit.js",
+    "evidence:all": "npm run evidence:security && npm run evidence:api && npm run evidence:load"
   },
   "keywords": [
     "technohome",
